@@ -74,7 +74,7 @@ export function useContactsGroupEditor(options: UseContactsGroupEditorOptions) {
         return
       }
 
-      if (!isEdited.value) {
+      if (action === 'create-contact' || !isEdited.value) {
         resetEditorState()
       }
     },
@@ -96,7 +96,6 @@ export function useContactsGroupEditor(options: UseContactsGroupEditorOptions) {
 
   function startNewGroup(): void {
     resetEditorState()
-    isEdited.value = true
     nameFocused.value = true
   }
 
@@ -138,7 +137,6 @@ export function useContactsGroupEditor(options: UseContactsGroupEditorOptions) {
         const createdUUID = await createGroupMutation.mutateAsync(payload)
 
         await invalidateGroupQueries()
-        isEdited.value = false
 
         if (createdUUID !== '') {
           await router.push(

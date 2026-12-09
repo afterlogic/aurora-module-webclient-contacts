@@ -22,10 +22,12 @@ function isContactParam(segment: string): boolean {
   return segment.startsWith('cnt')
 }
 
-const ROUTE_ACTIONS = new Set(['create-contact', 'create-group', 'import'])
+export function isContactsCreationAction(action: string | undefined): boolean {
+  return action === 'create-contact' || action === 'create-group'
+}
 
 function isActionParam(segment: string): boolean {
-  return ROUTE_ACTIONS.has(segment)
+  return isContactsCreationAction(segment) || segment === 'import'
 }
 
 function checkStorageExists(storageId: string, storages: ContactStorage[]): boolean {

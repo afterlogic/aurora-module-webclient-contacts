@@ -14,6 +14,7 @@ import { useGetContactsQuery } from '../queries/getContacts.query'
 import type { ContactListItem, ContactListItemView } from '../types/contactListItem'
 import { buildContactsRoutePath } from '../utils/buildContactsRoute'
 import { getFormatDependentText } from '../utils/getFormatDependentText'
+import { isContactsCreationAction } from '../utils/parseContactsRoute'
 import {
   getDefaultContactsSortParams,
   resolveContactSortField,
@@ -297,16 +298,19 @@ export function useContactsListPanel() {
     contactUUID?: string
     action?: string
   }): void {
-    void router.push(
-      buildContactsRoutePath({
+    const action = options.action ?? ''
+
+    void router.push({
+      path: buildContactsRoutePath({
         storage: options.storage ?? selectedStorage.value,
         groupUUID: options.groupUUID ?? selectedGroupUUID.value,
         search: options.search ?? routeSearch.value,
         page: options.page ?? currentPage.value,
         contactUUID: options.contactUUID ?? '',
-        action: options.action ?? '',
+        action,
       }),
-    )
+      replace: isContactsCreationAction(routeState.value.action) && isContactsCreationAction(action),
+    })
   }
 
   function onSearchSubmit(): void {

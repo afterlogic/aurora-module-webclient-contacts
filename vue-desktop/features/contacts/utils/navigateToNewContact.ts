@@ -3,7 +3,7 @@ import type { Router } from 'vue-router'
 import { getContactsPath } from '../config/hashModuleNames'
 import { getContactsLastRouteState } from './contactsLastStorage'
 import { buildContactsRoutePath } from './buildContactsRoute'
-import { parseContactsRoute } from './parseContactsRoute'
+import { isContactsCreationAction, parseContactsRoute } from './parseContactsRoute'
 
 function getContactsRouteSegments(path: string): string[] {
   const basePath = getContactsPath().replace(/\/$/, '')
@@ -55,31 +55,22 @@ export function navigateToNewContact(router: Router, currentPath: string): void 
     return
   }
 
-  const routeState = parseContactsRoute(getContactsRouteSegments(currentPath), {
+  const segments = getContactsRouteSegments(currentPath)
+  const routeState = parseContactsRoute(segments, {
     storages: [],
     defaultStorage: 'personal',
   })
 
-  if (routeState.storage === 'team') {
-    void router.push(
-      buildContactsRoutePath({
-        storage: 'personal',
-        page: 1,
-        action: 'create-contact',
-      }),
-    )
-    return
-  }
-
-  const storage = routeState.storage !== '' ? routeState.storage : 'personal'
+  const storage = routeState.storage === 'team' ? 'personal' : routeState.storage || 'personal'
   const groupUUID = storage === 'group' ? routeState.groupUUID : ''
 
-  void router.push(
-    buildContactsRoutePath({
+  void router.push({
+    path: buildContactsRoutePath({
       storage,
       groupUUID,
       page: 1,
       action: 'create-contact',
     }),
-  )
+    replace: isContactsCreationAction(segments.at(-1)),
+  })
 }

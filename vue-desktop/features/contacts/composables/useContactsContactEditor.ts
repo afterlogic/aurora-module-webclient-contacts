@@ -205,7 +205,7 @@ export function useContactsContactEditor(options: UseContactsContactEditorOption
         return
       }
 
-      if (!isEdited.value) {
+      if (action === 'create-group' || !isEdited.value) {
         resetEditorState()
       }
     },
@@ -253,7 +253,6 @@ export function useContactsContactEditor(options: UseContactsContactEditorOption
     }
 
     resetEditorState()
-    isEdited.value = true
     form.Storage = resolveCreateContactStorage(selectedStorage.value)
     applyGroupMembershipToForm()
 
@@ -366,7 +365,6 @@ export function useContactsContactEditor(options: UseContactsContactEditorOption
         const result = await createContactMutation.mutateAsync(payload)
 
         await invalidateContactsQueries()
-        isEdited.value = false
 
         await router.push(
           buildContactsRoutePath({
