@@ -894,6 +894,7 @@ onMounted(() => {
         >
           <span class="text">{{ t('COREWEBCLIENT/ACTION_SAVE_IN_PROGRESS') }}</span>
         </span>
+        {{ ' ' }}
         <span
           class="button secondary_button"
           @click="cancel()"
